@@ -47,7 +47,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-15, windows-latest]
+        os: [macos-15]
 
     steps:
       - uses: actions/checkout@v6
@@ -117,11 +117,51 @@ jobs:
           # Test
           CIBW_TEST_REQUIRES: pytest
           CIBW_TEST_COMMAND: pytest {project}/tests -v
+          # macOS diagnostic wrapper: capture loaded dylibs + crash reports
+          # when the segfault in initialize_lib fires.
+          CIBW_TEST_COMMAND_MACOS: |
+            bash -c '
+              set +e
+              mkdir -p "$GITHUB_WORKSPACE/diagnostics"
+              ulimit -c unlimited 2>/dev/null || true
+              echo "=== ENV ===" > "$GITHUB_WORKSPACE/diagnostics/env.log"
+              env | sort >> "$GITHUB_WORKSPACE/diagnostics/env.log"
+              echo "=== which python / pytest ===" >> "$GITHUB_WORKSPACE/diagnostics/env.log"
+              which python pytest >> "$GITHUB_WORKSPACE/diagnostics/env.log" 2>&1
+              echo "=== _digidoc.so dependencies ===" >> "$GITHUB_WORKSPACE/diagnostics/env.log"
+              SO=$(python -c "import pydigidoc, os; print(os.path.join(os.path.dirname(pydigidoc.__file__), [f for f in os.listdir(os.path.dirname(pydigidoc.__file__)) if f.startswith(\"_digidoc\")][0]))")
+              echo "_digidoc path: $SO" >> "$GITHUB_WORKSPACE/diagnostics/env.log"
+              otool -L "$SO" >> "$GITHUB_WORKSPACE/diagnostics/env.log" 2>&1
+              echo "=== brew libxml2 + xmlsec1 ===" >> "$GITHUB_WORKSPACE/diagnostics/env.log"
+              brew list --versions libxml2 xmlsec1 openssl@3 >> "$GITHUB_WORKSPACE/diagnostics/env.log" 2>&1 || true
+
+              DYLD_PRINT_LIBRARIES=1 DYLD_PRINT_LIBRARIES_POST_LAUNCH=1 \
+                pytest {project}/tests -v 2> "$GITHUB_WORKSPACE/diagnostics/dyld+stderr.log"
+              rc=$?
+              echo "pytest exit: $rc" >> "$GITHUB_WORKSPACE/diagnostics/dyld+stderr.log"
+
+              # Give ReportCrash a moment to write the .ips
+              sleep 10
+              cp -a "$HOME/Library/Logs/DiagnosticReports/." "$GITHUB_WORKSPACE/diagnostics/" 2>/dev/null || true
+              cp -a /Library/Logs/DiagnosticReports/. "$GITHUB_WORKSPACE/diagnostics/" 2>/dev/null || true
+              cp -a /cores/. "$GITHUB_WORKSPACE/diagnostics/" 2>/dev/null || true
+              ls -la "$GITHUB_WORKSPACE/diagnostics/"
+              exit $rc
+            '
+
+      - name: Upload diagnostics
+        if: always() && runner.os == 'macOS'
+        uses: actions/upload-artifact@v6
+        with:
+          name: macos-diagnostics
+          path: diagnostics/
+          if-no-files-found: warn
 
       - uses: actions/upload-artifact@v6
         with:
           name: wheels-${{ matrix.os }}
           path: ./wheelhouse/*.whl
+        if: success()
 
   build_sdist:
     name: Build source distribution
