@@ -104,6 +104,7 @@ endif()
 install(TARGETS pydigidoc_swig LIBRARY DESTINATION . RUNTIME DESTINATION .)
 install(FILES ${CMAKE_BINARY_DIR}/pydigidoc/digidoc.py DESTINATION .)
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/src/pydigidoc/__init__.py DESTINATION .)
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/src/pydigidoc/trusted-test-tsl.crt DESTINATION .)
 
 # Install runtime data (schema files, config) so the library works from the wheel
 set(_SCHEMA_DIR ${CMAKE_CURRENT_SOURCE_DIR}/libdigidocpp/etc/schema)

@@ -5,7 +5,7 @@ you have the right to modify libdigidocpp and rebuild pydigidoc with your change
 
 ## Prerequisites
 
-- Python 3.10+
+- Python 3.11+
 - CMake 3.20+
 - SWIG 4.0+
 - C++23 compiler (GCC 13+, Clang 16+, MSVC 2022+)
