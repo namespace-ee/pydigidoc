@@ -116,4 +116,9 @@ install(FILES
     ${_SCHEMA_DIR}/XAdES01903v141-201601.xsd
     ${_SCHEMA_DIR}/en_31916201v010101.xsd
     ${_SCHEMA_DIR}/OpenDocument_dsig.xsd
+    # TSL schema validation (libdigidocpp 4.5+); without them every TSL is rejected
+    ${_SCHEMA_DIR}/ts_119612v020201_201601xsd.xsd
+    ${_SCHEMA_DIR}/ts_119612v020101_sie_xsd.xsd
+    ${_SCHEMA_DIR}/ts_119612v020101_additionaltypes_xsd.xsd
+    ${_SCHEMA_DIR}/xml.xsd
     DESTINATION schema)
