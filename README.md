@@ -50,7 +50,7 @@ pydigidoc.initialize("MyApp", test_tsl=True)  # never in production
 
 ### Prerequisites
 
-- Python 3.10+
+- Python 3.11+
 - CMake 3.20+
 - SWIG 4.0–4.4 (4.5 removed the `PyString_*` compat macros that libdigidocpp's interface file relies on)
 - C++23 compiler (GCC 13+, Clang 16+, MSVC 2022+)
