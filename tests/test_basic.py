@@ -1,5 +1,6 @@
 """Basic tests for pydigidoc bindings."""
 
+import os
 import sys
 
 import pytest
@@ -156,6 +157,23 @@ class TestIntegration:
         ua = pydigidoc.user_agent()
         assert isinstance(ua, str)
         assert ua
+
+    def test_initialize_default_tsl(self, lib):
+        assert pydigidoc.Conf.instance().tslurl() == "https://ec.europa.eu/tools/lotl/eu-lotl.xml"
+
+    # Runs after the tests that use the session-scoped lib fixture: it terminates the library.
+    @pytest.mark.skipif(
+        not sys.platform.startswith("linux"),
+        reason="libdigidocpp segfaults on init after a prior terminate "
+        "on macOS/Windows with current TSL data",
+    )
+    def test_initialize_test_tsl(self):
+        pydigidoc.initialize("pydigidoc-test-tsl", test_tsl=True)
+        try:
+            assert pydigidoc.Conf.instance().tslurl() == pydigidoc.TEST_TSL_URL
+            assert os.path.exists(os.path.join(pydigidoc._SCHEMA_DIR, "EE_T.xml"))
+        finally:
+            pydigidoc.terminate()
 
     @pytest.mark.skipif(
         not sys.platform.startswith("linux"),

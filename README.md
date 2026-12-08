@@ -35,6 +35,17 @@ for sig in doc.signatures():
 pydigidoc.terminate()
 ```
 
+### Testing with SK demo services
+
+Signatures made with SK's DEMO/TEST certificates (Smart-ID and Mobile-ID demo, test ID-cards)
+chain only to [SK's test TSL](https://github.com/open-eid/test-TL), so validating them against
+the default EU list fails with `Failed to verify OCSP Responder certificate`. Initialize with
+the test TSL in development and test environments:
+
+```python
+pydigidoc.initialize("MyApp", test_tsl=True)  # never in production
+```
+
 ## Building from source
 
 ### Prerequisites
