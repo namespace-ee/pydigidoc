@@ -1,9 +1,8 @@
 """Basic tests for pydigidoc bindings."""
 
-import os
+import subprocess
 import sys
-
-import pytest
+import textwrap
 
 import pydigidoc
 
@@ -161,31 +160,30 @@ class TestIntegration:
     def test_initialize_default_tsl(self, lib):
         assert pydigidoc.Conf.instance().tslurl() == "https://ec.europa.eu/tools/lotl/eu-lotl.xml"
 
-    # Runs after the tests that use the session-scoped lib fixture: it terminates the library.
-    @pytest.mark.skipif(
-        not sys.platform.startswith("linux"),
-        reason="libdigidocpp segfaults on init after a prior terminate "
-        "on macOS/Windows with current TSL data",
-    )
+    # libdigidocpp crashes on initialize() after terminate() in the same process
+    # (all platforms with 4.5), so tests that need their own initialize() run in
+    # a fresh interpreter.
     def test_initialize_test_tsl(self):
-        pydigidoc.initialize("pydigidoc-test-tsl", test_tsl=True)
-        try:
+        run_isolated("""
+            import os, pydigidoc
+            pydigidoc.initialize("pydigidoc-test-tsl", test_tsl=True)
             assert pydigidoc.Conf.instance().tslurl() == pydigidoc.TEST_TSL_URL
             assert os.path.exists(os.path.join(pydigidoc._SCHEMA_DIR, "EE_T.xml"))
-        finally:
             pydigidoc.terminate()
+        """)
 
-    @pytest.mark.skipif(
-        not sys.platform.startswith("linux"),
-        reason="libdigidocpp segfaults on init after a prior terminate "
-        "on macOS/Windows with current TSL data",
-    )
-    def test_initialize_lib_custom_path(self, tmp_path):
+    def test_initialize_lib_custom_path(self):
         """Test initialize_lib() with a custom schema directory."""
-        schema_dir = pydigidoc._SCHEMA_DIR
-        pydigidoc.initialize_lib("pydigidoc-test-custom", schema_dir)
-        try:
-            info = pydigidoc.app_info()
-            assert "pydigidoc-test-custom" in info
-        finally:
+        run_isolated("""
+            import pydigidoc
+            pydigidoc.initialize_lib("pydigidoc-test-custom", pydigidoc._SCHEMA_DIR)
+            assert "pydigidoc-test-custom" in pydigidoc.app_info()
             pydigidoc.terminate()
+        """)
+
+
+def run_isolated(code):
+    result = subprocess.run(
+        [sys.executable, "-c", textwrap.dedent(code)], capture_output=True, text=True
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
