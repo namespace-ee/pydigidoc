@@ -1,5 +1,6 @@
 [build-system]
-requires = ["scikit-build-core>=0.10", "swig>=4.0"]
+# swig<4.5: libdigidocpp.i uses PyString_* (Python 2 API), and SWIG 4.5 dropped the compat macros for it
+requires = ["scikit-build-core>=0.10", "swig>=4.0,<4.5"]
 build-backend = "scikit_build_core.build"
 
 [project]

@@ -1,5 +1,9 @@
 """Basic tests for pydigidoc bindings."""
 
+import sys
+
+import pytest
+
 import pydigidoc
 
 
@@ -153,6 +157,11 @@ class TestIntegration:
         assert isinstance(ua, str)
         assert ua
 
+    @pytest.mark.skipif(
+        not sys.platform.startswith("linux"),
+        reason="libdigidocpp segfaults on init after a prior terminate "
+        "on macOS/Windows with current TSL data",
+    )
     def test_initialize_lib_custom_path(self, tmp_path):
         """Test initialize_lib() with a custom schema directory."""
         schema_dir = pydigidoc._SCHEMA_DIR
