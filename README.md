@@ -41,7 +41,7 @@ pydigidoc.terminate()
 
 - Python 3.10+
 - CMake 3.20+
-- SWIG 4.0+
+- SWIG 4.0–4.4 (4.5 removed the `PyString_*` compat macros that libdigidocpp's interface file relies on)
 - C++23 compiler (GCC 13+, Clang 16+, MSVC 2022+)
 - OpenSSL 3.5+, libxml2, zlib, xmlsec1
 
