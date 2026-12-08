@@ -4,7 +4,7 @@ Python bindings for [libdigidocpp](https://github.com/open-eid/libdigidocpp) via
 
 ## Architecture
 
-- `libdigidocpp/` — upstream C++ library as a git submodule (pinned to v4.4.0)
+- `libdigidocpp/` — upstream C++ library as a git submodule (pinned to v4.5.2)
 - `CMakeLists.txt` — builds upstream statically, then builds SWIG Python module
 - `swig/pydigidoc.i` — thin wrapper: `%rename` for snake_case + `%include "libdigidocpp.i"`
 - `src/pydigidoc/__init__.py` — re-exports SWIG symbols, wraps `initialize()` to use bundled schema files
@@ -13,8 +13,8 @@ Python bindings for [libdigidocpp](https://github.com/open-eid/libdigidocpp) via
 ## Key decisions
 
 - **Static linking** (`BUILD_SHARED_LIBS=OFF`) — self-contained wheels, LGPL-2.1 compliance via RELINKING.md + sdist source
-- **`install()` override hack** — suppresses upstream install rules that fail on Windows static builds due to `$<TARGET_PDB_FILE:...>` on static targets. Remove when [#722](https://github.com/open-eid/libdigidocpp/pull/722) is merged.
-- **`digidocpp_EXPORTS` hack** — defines `digidocpp_EXPORTS` on static targets so `Exports.h` doesn't default to `__declspec(dllimport)` on Windows. Remove when [#723](https://github.com/open-eid/libdigidocpp/pull/723) is merged.
+- **`install()` override** — suppresses all upstream install rules. Originally for the Windows `$<TARGET_PDB_FILE:...>` failure, fixed upstream in [#722](https://github.com/open-eid/libdigidocpp/pull/722) (v4.5.0+); kept because it also keeps upstream headers and static libraries out of the wheel.
+- **`digidocpp_EXPORTS` hack** — defines `digidocpp_EXPORTS` on static targets so `Exports.h` doesn't default to `__declspec(dllimport)` on Windows. [#723](https://github.com/open-eid/libdigidocpp/pull/723) is merged upstream but not in v4.5.2; remove after the next upstream release includes it.
 - **SWIG `%rename` before `%include`** — order matters, upstream `.i` declares `%module(directors="1") digidoc`
 
 ## Test
