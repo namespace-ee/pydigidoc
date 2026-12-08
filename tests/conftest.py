@@ -7,9 +7,9 @@ import pydigidoc
 def lib():
     """Initialize pydigidoc once per test session.
 
-    Session-scoped because libdigidocpp segfaults on re-initialize
-    (init -> terminate -> init) on macOS/Windows with current EU TSL
-    data. See pydigidoc PR #6 / libdigidocpp upstream.
+    Session-scoped because libdigidocpp crashes on re-initialize
+    (init -> terminate -> init) in the same process. Tests that need their
+    own initialize() use run_isolated() in test_basic.py.
     """
     pydigidoc.initialize("pydigidoc-test")
     yield
